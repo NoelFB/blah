@@ -91,7 +91,7 @@ namespace Blah {
 	SDL_Joystick *sdl3_joysticks[Input::max_controllers];
 	SDL_Gamepad	 *sdl3_gamepads[Input::max_controllers];
 
-	char *sdl3_base_path_value = nullptr;
+	const char *sdl3_base_path_value = nullptr;
 	char *sdl3_user_path_value = nullptr;
 	char *sdl3_clipboard_text  = nullptr;
 
@@ -184,8 +184,8 @@ void Platform::shutdown() {
 	sdl3_window	   = nullptr;
 	sdl3_displayed = false;
 
-	if (sdl3_base_path_value != nullptr)
-		SDL_free(sdl3_base_path_value);
+	// SDL owns the cached base path and frees it in SDL_Quit.
+	sdl3_base_path_value = nullptr;
 
 	if (sdl3_user_path_value != nullptr)
 		SDL_free(sdl3_user_path_value);
@@ -458,7 +458,7 @@ void Platform::get_draw_size(int *width, int *height) {
 
 const char *Platform::app_path() {
 	if (sdl3_base_path_value == nullptr)
-		sdl3_base_path_value = (char *) SDL_GetBasePath();
+		sdl3_base_path_value = SDL_GetBasePath();
 	return sdl3_base_path_value;
 }
 
