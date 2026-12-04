@@ -91,7 +91,7 @@ else()
 		)
 		set(SDL_STATIC ON CACHE BOOL "" FORCE)
 		FetchContent_MakeAvailable(SDL3)
-		set(BLAH_SDL3_LIBS SDL3::SDL3)
+		set(BLAH_SDL3_LIBS SDL3::SDL3-static)
 		set(BLAH_SDL3_INCLUDE ${sdl3_SOURCE_DIRS}/include)
 	endif()
 

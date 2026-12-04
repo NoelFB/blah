@@ -14,9 +14,8 @@
 // Windows requires a few extra includes
 #if _WIN32
 #define WIN32_LEAN_AND_MEAN
-#include <SDL_syswm.h> // for SDL_SysWMinfo for D3D11
-#include <shellapi.h>  // for ShellExecute for dir_explore
-#include <windows.h>   // for the following includes
+#include <windows.h>
+#include <shellapi.h> // for ShellExecute for dir_explore
 #endif
 
 // Macro defined by X11 conflicts with MouseButton enum
@@ -585,10 +584,8 @@ void Platform::gl_context_destroy(void *context) {
 
 void *Platform::d3d11_get_hwnd() {
 #if _WIN32
-	SDL_SysWMinfo info;
-	SDL_VERSION(&info.version);
-	SDL_GetWindowWMInfo(sdl3_window, &info);
-	return info.info.win.window;
+	return SDL_GetPointerProperty(SDL_GetWindowProperties(sdl3_window),
+								  SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 #else
 	return nullptr;
 #endif

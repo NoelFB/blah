@@ -2,7 +2,7 @@
 
 #include <math.h>	// for standard lib math functions used in blah_calc.h
 #include <stdarg.h> // for string format methods
-#include <stddef.h> // for std::size_t
+#include <cstddef>  // for std::size_t
 #include <stdint.h> // for integer types
 #include <stdio.h>	// for vsnprintf
 #include <stdlib.h> // for abort

@@ -723,6 +723,10 @@ namespace Blah {
 		desc.BufferCount  = 1;
 		desc.OutputWindow = (HWND) Platform::d3d11_get_hwnd();
 		desc.Windowed	  = true;
+		if (!desc.OutputWindow) {
+			Log::error("SDL did not provide a Win32 window handle for D3D11");
+			return false;
+		}
 
 		// Creation Flags
 		UINT flags = D3D11_CREATE_DEVICE_SINGLETHREADED;
@@ -731,15 +735,30 @@ namespace Blah {
 #endif
 
 		// Create D3D device & context & swap chain
-		D3D_FEATURE_LEVEL feature_level;
-		HRESULT			  hr = D3D11CreateDeviceAndSwapChain(
-			  NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, flags, NULL, 0,
-			  D3D11_SDK_VERSION, &desc, &swap_chain, &device, &feature_level,
-			  &context);
+		const auto create_device = [&](D3D_DRIVER_TYPE driver) {
+			return D3D11CreateDeviceAndSwapChain(
+				nullptr, driver, nullptr, flags, nullptr, 0, D3D11_SDK_VERSION,
+				&desc, &swap_chain, &device, nullptr, &context);
+		};
+		HRESULT hr = create_device(D3D_DRIVER_TYPE_HARDWARE);
+		if (hr == DXGI_ERROR_SDK_COMPONENT_MISSING &&
+			(flags & D3D11_CREATE_DEVICE_DEBUG)) {
+			Log::warn("D3D11 debug layer unavailable. Retrying without it.");
+			flags &= ~D3D11_CREATE_DEVICE_DEBUG;
+			hr = create_device(D3D_DRIVER_TYPE_HARDWARE);
+		}
+		if (FAILED(hr)) {
+			Log::warn("D3D11 hardware device creation failed (0x%08lX). Trying WARP.",
+					  static_cast<unsigned long>(hr));
+			hr = create_device(D3D_DRIVER_TYPE_WARP);
+		}
 
 		// Exit out if it's not OK
-		if (!SUCCEEDED(hr) || !swap_chain || !device || !context)
+		if (FAILED(hr) || !swap_chain || !device || !context) {
+			Log::error("D3D11 device or swap chain creation failed (0x%08lX)",
+					   static_cast<unsigned long>(hr));
 			return false;
+		}
 
 		// Get the backbuffer
 		ID3D11Texture2D *frame_buffer = nullptr;
@@ -810,11 +829,15 @@ namespace Blah {
 			backbuffer_view->Release();
 		if (backbuffer_depth_view)
 			backbuffer_depth_view->Release();
-		swap_chain->Release();
-		context->ClearState();
-		context->Flush();
-		context->Release();
-		device->Release();
+		if (swap_chain)
+			swap_chain->Release();
+		if (context) {
+			context->ClearState();
+			context->Flush();
+			context->Release();
+		}
+		if (device)
+			device->Release();
 	}
 
 	void Renderer_D3D11::update() {
