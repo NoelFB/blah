@@ -721,7 +721,7 @@ namespace Blah {
 		desc.SampleDesc.Quality					= 0;
 		desc.BufferUsage  = DXGI_USAGE_RENDER_TARGET_OUTPUT;
 		desc.BufferCount  = 1;
-		desc.OutputWindow = (HWND) Platform::d3d11_get_hwnd();
+		desc.OutputWindow = (HWND) Platform::win32_get_hwnd();
 		desc.Windowed	  = true;
 		if (!desc.OutputWindow) {
 			Log::error("SDL did not provide a Win32 window handle for D3D11");

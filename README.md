@@ -39,11 +39,18 @@ int main()
 
 #### building
  - Requires C++17 and CMake 4.0+
- - At least one **Renderer** implementation must be enabled in CMake:
-	- [OpenGL](https://github.com/NoelFB/blah/blob/master/src/internal/blah_renderer_opengl.cpp) (Default on Linux/macOS) `BLAH_RENDERER_OPENGL`
-	- [D3D11](https://github.com/NoelFB/blah/blob/master/src/internal/blah_renderer_d3d11.cpp) (Default on Windows) `BLAH_RENDERER_D3D11`
-	- Additional renderers can be added by implementing the [Renderer Backend](https://github.com/NoelFB/blah/blob/master/src/internal/blah_renderer.h)
- 
+ - Enable at least one renderer in CMake. To select a specific backend, use the matching `Config` assignment before calling `App::run`.
+
+| Renderer | CMake option | Application configuration |
+| --- | --- | --- |
+| [OpenGL](src/internal/blah_renderer_opengl.cpp) | `-DBLAH_RENDERER_OPENGL=ON` | `config.renderer_type = RendererType::OpenGL;` |
+| [D3D11](src/internal/blah_renderer_d3d11.cpp) | `-DBLAH_RENDERER_D3D11=ON` | `config.renderer_type = RendererType::D3D11;` |
+| [D3D12](src/internal/blah_renderer_d3d12.cpp) | `-DBLAH_RENDERER_D3D12=ON` | `config.renderer_type = RendererType::D3D12;` |
+
+`RendererType::None` lets Blah choose the backend. On Windows it prefers D3D11, then D3D12, when enabled. Otherwise it selects OpenGL. D3D12 is opt-in and requires Windows 10 or later.
+
+Additional renderers can be added by implementing the [renderer interface](src/internal/blah_renderer.h).
+
 #### notes
  - There's no Shader abstraction, so you need to swap between GLSL/HLSL depending on the Renderer.
  - Only floatN/mat3x2/mat4x4 uniforms are supported.
@@ -56,7 +63,7 @@ Use an activated current Emscripten SDK with the SDL3 port (`-sUSE_SDL=3`).
 Configure your application with `emcmake cmake`, then build with `cmake --build`.
 Linking `blah` propagates the SDL3 compile/link flags, WebGL 2 requirement, GL
 function lookup support, and memory growth setting. The web build defines
-`BLAH_NO_THREADING` and requires `BLAH_RENDERER_OPENGL=ON` and D3D11 disabled.
+`BLAH_NO_THREADING` and requires `BLAH_RENDERER_OPENGL=ON` and both Direct3D backends disabled.
 
 The application owns the HTML shell and asset preloading; set its executable
 suffix to `.html`, provide a canvas through `Module.canvas`, and use

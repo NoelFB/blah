@@ -110,8 +110,8 @@ namespace Blah {
 		void  gl_context_make_current(void *context);
 		void  gl_context_destroy(void *context);
 
-		// D3D11 Methods
-		void *d3d11_get_hwnd();
+		// Win32 Methods
+		void *win32_get_hwnd();
 	}; // namespace Platform
 } // namespace Blah
 
