@@ -112,6 +112,9 @@ namespace Blah {
 
 		// Win32 Methods
 		void *win32_get_hwnd();
+
+		// SDL window used by SDL GPU.
+		void *sdl_window();
 	}; // namespace Platform
 } // namespace Blah
 

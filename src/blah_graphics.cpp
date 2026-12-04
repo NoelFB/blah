@@ -73,8 +73,13 @@ VertexFormat::VertexFormat(const StackVector<VertexAttribute, 16> &attr,
 
 ShaderRef Shader::create(const ShaderData &data) {
 	BLAH_ASSERT_RENDERER();
-	BLAH_ASSERT(data.vertex.length() > 0, "Must provide a Vertex Shader");
-	BLAH_ASSERT(data.fragment.length() > 0, "Must provide a Fragment Shader");
+	if (App::renderer().type == RendererType::Vulkan) {
+		BLAH_ASSERT(data.spirv_vertex.size() > 0, "Must provide a SPIR-V Vertex Shader");
+		BLAH_ASSERT(data.spirv_fragment.size() > 0, "Must provide a SPIR-V Fragment Shader");
+	} else {
+		BLAH_ASSERT(data.vertex.length() > 0, "Must provide a Vertex Shader");
+		BLAH_ASSERT(data.fragment.length() > 0, "Must provide a Fragment Shader");
+	}
 	BLAH_ASSERT(data.hlsl_attributes.size() > 0 ||
 					(App::renderer().type != RendererType::D3D11 &&
 					 App::renderer().type != RendererType::D3D12),

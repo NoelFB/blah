@@ -582,6 +582,10 @@ void Platform::gl_context_destroy(void *context) {
 	SDL_GL_DestroyContext((SDL_GLContext) context);
 }
 
+void *Platform::sdl_window() {
+	return sdl3_window;
+}
+
 void *Platform::win32_get_hwnd() {
 #if _WIN32
 	return SDL_GetPointerProperty(SDL_GetWindowProperties(sdl3_window),
